@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
 <head>
     <meta charset="UTF-8">
     <title>PeopleHub - Employee Management</title>
@@ -30,8 +32,10 @@
         <div class="d-flex align-items-center gap-3">
             <button class="btn btn-outline-light btn-sm rounded-pill" onclick="alert('3 New Notifications: 2 Leave Requests, 1 New Joiner')">🔔 3</button>
             <span><i class="bi bi-person-circle" style="font-size:28px;"></i></span>
-            <div><div class="fw-bold" style="font-size:14px;">Admin User</div><small style="opacity:0.7;">Super Admin</small></div>
-            <button class="btn btn-light btn-sm rounded-pill px-3" onclick="if(confirm('Logout karna hai?')) window.location.href='/'">Logout <i class="bi bi-box-arrow-right"></i></button>
+            <div><div class="fw-bold" style="font-size:14px;"><span sec:authentication="name">User</span></div><small style="opacity:0.7;"><span sec:authorize="hasRole('ADMIN')">Super Admin</span><span sec:authorize="hasRole('EMPLOYEE')">Employee</span></small></div>
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button class="btn btn-light btn-sm rounded-pill px-3">Logout <i class="bi bi-box-arrow-right"></i></button>
+            </form>
         </div>
     </div>
 </div>
@@ -64,7 +68,9 @@
                 <select id="deptFilter" onchange="filterByDept(this.value)" class="form-select form-select-sm" style="width:150px;">
                     <option value="ALL">All Departments</option><option value="IT">IT</option><option value="HR">HR</option><option value="Instrumentation">Instrumentation</option><option value="Finance">Finance</option>
                 </select>
-                <a th:href="@{/showNewEmployeeForm}" class="btn btn-primary btn-sm rounded-pill px-3"><i class="bi bi-plus-lg"></i> Add Employee</a>
+                <span sec:authorize="hasRole('ADMIN')">
+                    <a th:href="@{/showNewEmployeeForm}" class="btn btn-primary btn-sm rounded-pill px-3"><i class="bi bi-plus-lg"></i> Add Employee</a>
+                </span>
             </div>
         </div>
         <table class="table table-hover align-middle" id="empTable">
@@ -78,13 +84,16 @@
                 <td th:text="${employee.designation}"></td>
                 <td class="fw-bold">₹<span th:text="${employee.salary}"></span></td>
                 <td>
-                    <a th:href="@{/showFormForUpdate/{id}(id=${employee.id})}" class="btn btn-primary btn-sm"><i class="bi bi-pencil"></i> Edit</a>
-                    <a th:href="@{/deleteEmployee/{id}(id=${employee.id})}" onclick="return confirm('Kya aap is employee ko delete karna chahte ho?')" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i> Delete</a>
+                    <span sec:authorize="hasRole('ADMIN')">
+                        <a th:href="@{/showFormForUpdate/{id}(id=${employee.id})}" class="btn btn-primary btn-sm"><i class="bi bi-pencil"></i> Edit</a>
+                        <a th:href="@{/deleteEmployee/{id}(id=${employee.id})}" onclick="return confirm('Kya aap is employee ko delete karna chahte ho?')" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i> Delete</a>
+                    </span>
+                    <span sec:authorize="hasRole('EMPLOYEE')" class="text-muted" style="font-size:12px;">View Only</span>
                 </td>
             </tr>
             </tbody>
         </table>
-        <div th:if="${#lists.isEmpty(listEmployees)}" class="text-center py-5 text-muted"><h4>👋 No Employees Yet</h4><p>Click Add Employee to add your first team member.</p><a href="/showNewEmployeeForm" class="btn btn-primary rounded-pill px-4">+ Add First Employee</a></div>
+        <div th:if="${#lists.isEmpty(listEmployees)}" class="text-center py-5 text-muted"><h4>👋 No Employees Yet</h4><p>Click Add Employee to add your first team member.</p><a sec:authorize="hasRole('ADMIN')" href="/showNewEmployeeForm" class="btn btn-primary rounded-pill px-4">+ Add First Employee</a></div>
         <div id="noResult" class="text-center py-4 text-muted" style="display:none;">No employee found for your search 😕 <button class="btn btn-link" onclick="clearSearch()">Clear Search</button></div>
     </div>
     <p class="text-center text-muted mt-4" style="font-size:12px;">© 2026 PeopleHub • Made for GenC • Crafted by Vivek Chauhan</p>

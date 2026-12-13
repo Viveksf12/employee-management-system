@@ -2,77 +2,82 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Add Employee - PeopleHub</title>
+    <title>Add New Employee - PeopleHub</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <style>
         body { background: #f0f2f5; font-family: 'Segoe UI', sans-serif; }
+        .form-card { background: white; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.07); }
         .top-header { background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%); color: white; padding: 16px 0; }
-        .logo-box { background: #ff6b35; width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 22px; }
-        .form-card { background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); overflow: hidden; }
-        .left-panel { background: linear-gradient(180deg, #4f46e5 0%, #7c3aed 100%); color: white; padding: 35px; }
-        .form-control, .form-select { border-radius: 12px; padding: 12px 15px; border: 1px solid #e5e7eb; }
-        .form-control:focus { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,0.15); }
-        .preview-avatar { width: 80px; height: 80px; border-radius: 50%; background: rgba(255,255,255,0.2); border: 2px dashed rgba(255,255,255,0.6); display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 900; }
     </style>
 </head>
 <body>
-<div class="top-header"><div class="container d-flex justify-content-between align-items-center"><div class="d-flex align-items-center gap-3"><div class="logo-box">P</div><div><h4 class="mb-0 fw-bold">PeopleHub <span class="badge bg-warning text-dark ms-1" style="font-size:10px;">PRO</span></h4><small style="opacity:0.7;">Employee Management System</small></div></div><a th:href="@{/}" class="btn btn-light btn-sm rounded-pill px-3">← Back to Dashboard</a></div></div>
 
-<div class="container my-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-10">
-            <div class="form-card">
-                <div class="row g-0">
-                    <!-- LEFT -->
-                    <div class="col-md-4 left-panel">
-                        <div class="preview-avatar" id="previewAvatar">?</div>
-                        <h3 class="fw-bold mt-3" id="previewName">New Employee</h3>
-                        <p style="opacity:0.8;" id="previewRole">Fill the form to see preview</p>
-                        <hr style="opacity:0.3;">
-                        <div class="d-flex flex-column gap-3 mt-4">
-                            <div><i class="bi bi-check-circle"></i> Auto-save to MySQL Database</div>
-                            <div><i class="bi bi-check-circle"></i> Instantly visible in Directory</div>
-                            <div><i class="bi bi-check-circle"></i> Secure & Validated Form</div>
-                        </div>
-                        <div class="mt-5 p-3 rounded" style="background: rgba(255,255,255,0.15);"><small>💡 TIP</small><p class="mb-0 small">Use company email for better tracking. Salary in ₹ per month.</p></div>
-                    </div>
-                    <!-- RIGHT FORM -->
-                    <div class="col-md-8 p-4 p-md-5">
-                        <h3 class="fw-bold mb-1">Add New Employee</h3>
-                        <p class="text-muted mb-4">Enter employee details below. All fields are required.</p>
-                        <form th:action="@{/saveEmployee}" th:object="${employee}" method="POST" onsubmit="return validateForm()">
-                            <div class="row g-3">
-                                <div class="col-md-6"><label class="form-label fw-semibold">Full Name *</label><input id="nameInput" onkeyup="updatePreview()" type="text" th:field="*{name}" placeholder="e.g. Vivek Chauhan" class="form-control" required></div>
-                                <div class="col-md-6"><label class="form-label fw-semibold">Email Address *</label><input type="email" th:field="*{email}" placeholder="vivek@company.com" class="form-control" required></div>
-                                <div class="col-md-6"><label class="form-label fw-semibold">Phone Number *</label><input type="text" th:field="*{phone}" placeholder="98765 43210" class="form-control" required></div>
-                                <div class="col-md-6"><label class="form-label fw-semibold">Department *</label><select th:field="*{department}" class="form-select" required><option value="">Select Department</option><option value="IT">💻 IT</option><option value="HR">👥 HR</option><option value="Instrumentation">🔧 Instrumentation</option><option value="Finance">💰 Finance</option><option value="Operations">⚙️ Operations</option></select></div>
-                                <div class="col-md-6"><label class="form-label fw-semibold">Designation *</label><select th:field="*{designation}" class="form-select" required><option value="">Select Designation</option><option>Intern</option><option>Junior Engineer</option><option>Assistant Manager</option><option>Manager</option><option>Senior Manager</option><option>HR Executive</option></select></div>
-                                <div class="col-md-6"><label class="form-label fw-semibold">Monthly Salary (₹) *</label><input type="number" th:field="*{salary}" placeholder="50000" class="form-control" required></div>
-                            </div>
-                            <div class="d-flex gap-2 mt-4">
-                                <button type="submit" class="btn btn-primary flex-grow-1 py-2 rounded-pill fw-bold"><i class="bi bi-check-lg"></i> Save Employee</button>
-                                <a th:href="@{/}" class="btn btn-light border rounded-pill px-4">Cancel</a>
-                            </div>
-                            <p class="text-center text-muted mt-3" style="font-size:12px;">By saving, you agree to company data policy.</p>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
+<div class="top-header">
+    <div class="container">
+        <h4 class="mb-0 fw-bold">PeopleHub <span class="badge bg-warning text-dark ms-1" style="font-size:10px;">PRO</span></h4>
+        <small style="opacity:0.7;">Add New Employee</small>
     </div>
 </div>
-<script>
-    function updatePreview() {
-        let n = document.getElementById('nameInput').value;
-        document.getElementById('previewName').innerText = n || 'New Employee';
-        document.getElementById('previewAvatar').innerText = n ? n.charAt(0).toUpperCase() : '?';
-    }
-    function validateForm() {
-        let salary = document.querySelector('[name="salary"]').value;
-        if (salary < 5000) { alert('Salary kam se kam ₹5000 honi chahiye'); return false; }
-        return true;
-    }
-</script>
+
+<div class="container my-4" style="max-width: 650px;">
+    <div class="form-card p-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-person-plus"></i> Add New Employee</h5>
+
+        <form th:action="@{/saveEmployee}" th:object="${employee}" method="post">
+            <div class="mb-3">
+                <label class="form-label">Full Name</label>
+                <input type="text" th:field="*{name}" class="form-control" placeholder="e.g. Vivek Chauhan" required>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" th:field="*{email}" class="form-control" placeholder="vivek@gmail.com" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Phone</label>
+                    <input type="text" th:field="*{phone}" class="form-control" placeholder="9876543210" required>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Department</label>
+                    <select th:field="*{department}" class="form-select" required>
+                        <option value="">Select Department</option>
+                        <option value="IT">IT</option>
+                        <option value="HR">HR</option>
+                        <option value="Instrumentation">Instrumentation</option>
+                        <option value="Finance">Finance</option>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Designation</label>
+                    <select th:field="*{designation}" class="form-select" required>
+                        <option value="">Select Designation</option>
+                        <option value="Software Developer">Software Developer</option>
+                        <option value="HR Executive">HR Executive</option>
+                        <option value="Engineer">Engineer</option>
+                        <option value="Manager">Manager</option>
+                        <option value="Intern">Intern</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Salary</label>
+                <input type="number" th:field="*{salary}" class="form-control" placeholder="50000" required>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary px-4">Save Employee</button>
+                <a href="/" class="btn btn-secondary px-4">Back to Dashboard</a>
+            </div>
+        </form>
+    </div>
+    <p class="text-center text-muted mt-3" style="font-size:12px;">© 2026 PeopleHub • Made for GenC • Crafted by Vivek Chauhan</p>
+</div>
+
 </body>
 </html>
